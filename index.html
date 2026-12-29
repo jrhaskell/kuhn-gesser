@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Os que ficaram e os que andaram</title><meta property="og:title" content="Os que ficaram e os que andaram"><meta property="og:description" content="A história dos Kuhn e dos Gesser. Filme e site para a família."><meta property="og:type" content="website"><meta property="og:image" content="https://jrhaskell.github.io/kuhn-gesser/capa.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#d9982b;color:#17110d;font:22px/1.5 Georgia,serif;text-align:center}main{padding:24px;max-width:30em}p{margin:0 0 1em}input,button{font:inherit;padding:12px 16px;border:3px solid #17110d;border-radius:0;background:#f0e2bf;color:#17110d;max-width:100%;box-sizing:border-box;margin:6px}button{background:#a8321e;color:#f0e2bf;font-weight:700}</style></head>
+<body><main id="m"><p role="status">Abrindo…</p></main>
+<script>
+(async()=>{const m=document.getElementById('m'),G='kg-chave',de=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const pede=t=>{m.innerHTML='<p></p><form><input aria-label="Link completo" placeholder="Cole aqui o link completo"><button>Abrir</button></form>';m.firstChild.textContent=t;m.querySelector('form').onsubmit=e=>{e.preventDefault();const k=/([\w-]{22})\s*$/.exec(m.querySelector('input').value);if(k){location.hash=k[1];location.reload()}else m.firstChild.textContent='Esse link está sem o final. Peça de novo à Osnilda ou ao Hamilton.'}};
+let k=/^#([\w-]{22})$/.exec(location.hash)?.[1];try{k=k||localStorage.getItem(G)}catch(e){}
+if(!k)return pede('Este link chegou incompleto. Peça o link inteiro à Osnilda ou ao Hamilton.');
+if(!window.crypto||!crypto.subtle)return pede('Este navegador é antigo demais para abrir a página. Tente pelo Chrome ou pelo Safari.');
+let ch;const abre=async n=>{const r=await fetch('d/'+n,n.startsWith('f/')?{}:{cache:'no-cache'});if(!r.ok)throw Error('rede');const b=new Uint8Array(await r.arrayBuffer());return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(n)},ch,b.subarray(12)))};
+const hist=/^\?historia/.test(location.search);let t;
+try{ch=await crypto.subtle.importKey('raw',de(k),'AES-GCM',false,['decrypt']);t=new TextDecoder().decode(await abre(hist?'h.bin':'a.bin'))}
+catch(e){if(e.message==='rede'||e.name==='TypeError')return pede('A internet falhou. Recarregue a página. Se não abrir, cole o link completo.');try{localStorage.removeItem(G)}catch(x){}return pede('Este link não confere. Peça o link inteiro à Osnilda ou ao Hamilton.')}
+try{localStorage.setItem(G,k)}catch(e){}
+window.CHAVE=k;
+window.FILME=async v=>{const av=document.getElementById('aviso'),diz=x=>{av.hidden=!x;av.textContent=x||''};let M;try{M=JSON.parse(new TextDecoder().decode(await abre('m.bin')))}catch(e){return diz('A internet falhou. Recarregue a página para ver o filme.')}
+ if(!M.s)return diz('O filme ainda não foi colocado aqui.');
+ let foi=false;const inteiro=async()=>{if(foi)return;foi=true;const q=v.currentTime,ps=new Array(M.n);let f=0,i=0;const anda=async()=>{while(i<M.n){const j=i++;for(let t=0;;t++){try{ps[j]=await abre('f/'+String(j).padStart(3,'0')+'.bin');break}catch(e){if(t>3)throw e;await new Promise(z=>setTimeout(z,800))}}diz('Baixando o filme: '+Math.round(++f/M.n*100)+'%')}};
+  try{await Promise.all([anda(),anda(),anda(),anda()]);v.src=URL.createObjectURL(new Blob(ps,{type:'video/mp4'}));v.currentTime=q;diz('Pronto. Toque para assistir.')}catch(e){foi=false;diz('A internet falhou. Recarregue a página para ver o filme.')}};
+ const direto=()=>{v.addEventListener('error',()=>{if(!foi){diz('Preparando o filme…');inteiro()}});v.src=`filme.mp4?k=${k}&s=${M.s}&c=${M.c}&v=${M.v}`};
+ try{const sw=navigator.serviceWorker;if(!sw)throw 0;await Promise.race([(async()=>{const c=new Promise(z=>sw.addEventListener('controllerchange',z,{once:true}));await sw.register('sw.js');await sw.ready;if(!sw.controller)await c})(),new Promise((_,z)=>setTimeout(z,6000))]);direto()}catch(e){diz('Toque em Baixar e espere o filme carregar.');const b=document.createElement('button');b.className='bt';b.textContent='Baixar';b.onclick=()=>{b.remove();inteiro()};av.after(b)}};
+document.open();document.write(t);document.close();
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(h.length>1&&h[0]==='#'){const d=document.getElementById(h.slice(1));if(d){e.preventDefault();d.scrollIntoView()}}else if(h==='?historia'||h==='./'){e.preventDefault();location.href=h+'#'+k}});
+})()</script></body></html>
